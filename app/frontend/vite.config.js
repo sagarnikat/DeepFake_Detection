@@ -8,6 +8,8 @@ export default defineConfig({
     proxy: {
       // Forward API calls to the Flask backend (python -m app.server)
       '/predict': 'http://127.0.0.1:5000',
+      '/analyze': 'http://127.0.0.1:5000',
+      '/report.pdf': 'http://127.0.0.1:5000',
       '/health': 'http://127.0.0.1:5000',
       '/upload-test': 'http://127.0.0.1:5000',
     },

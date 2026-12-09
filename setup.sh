@@ -33,6 +33,7 @@ pip install -r requirements.txt
 echo "==> Downloading pretrained weights"
 chmod +x scripts/*.sh
 ./scripts/download_weights.sh
+./scripts/download_pretrained_models.sh
 
 echo
 echo "Setup complete."

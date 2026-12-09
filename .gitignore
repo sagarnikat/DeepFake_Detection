@@ -32,11 +32,13 @@ results/tables/*
 
 # Runtime artefacts
 uploads/
+results/demo/
 dist/
 node_modules/
 app/frontend/node_modules/
 app/frontend/dist/
 *.bak
+/*.pdf
 
 # Notebook checkpoints
 .ipynb_checkpoints/

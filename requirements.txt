@@ -47,6 +47,14 @@ timm==1.0.30
 efficientnet-pytorch==0.7.1
 
 # ---------------------------------
+# Forensics / reporting
+# ---------------------------------
+reportlab==5.1.0
+exifread==3.5.1
+# python-magic==0.4.27   # optional; requires the system libmagic library
+# scipy is pulled in by scikit-image/torch; used for audio correlation
+
+# ---------------------------------
 # Testing / tooling
 # ---------------------------------
 pytest==8.3.3

@@ -86,3 +86,55 @@ class GradCAM:
 
     def __call__(self, image: torch.Tensor, target: float = 1.0) -> np.ndarray:
         return self.generate(image, target=target)
+
+
+def gradcam_heatmap(
+    model: torch.nn.Module,
+    target_layer: torch.nn.Module,
+    image: torch.Tensor,
+    target_class: int = 1,
+) -> np.ndarray:
+    """Grad-CAM for a multi-class model returning ``(N, C)`` logits.
+
+    ``target_class=1`` explains the "fake" logit.  Returns a normalized
+    ``HxW`` heatmap in ``[0, 1]``.
+    """
+    if image.dim() == 3:
+        image = image.unsqueeze(0)
+    model.eval()
+    activations: list[torch.Tensor] = []
+    gradients: list[torch.Tensor] = []
+
+    def forward_hook(_m, _i, output):
+        activations.append(output)
+
+    def backward_hook(_m, _gi, grad_output):
+        gradients.append(grad_output[0])
+
+    handles = [
+        target_layer.register_forward_hook(forward_hook),
+        target_layer.register_full_backward_hook(backward_hook),
+    ]
+    try:
+        image = image.requires_grad_(True)
+        logits = model(image)
+        if logits.dim() == 1:
+            logits = logits.unsqueeze(0)
+        score = logits[0, target_class]
+        model.zero_grad(set_to_none=True)
+        score.backward()
+        if not activations or not gradients:
+            raise RuntimeError("Grad-CAM hooks captured no activations/gradients")
+        acts = activations[0]
+        grads = gradients[0]
+        weights = grads.mean(dim=(2, 3), keepdim=True)
+        cam = F.relu((weights * acts).sum(dim=1, keepdim=True))
+        cam = F.interpolate(cam, size=image.shape[-2:], mode="bilinear", align_corners=False)
+        cam = cam.squeeze().detach().cpu().numpy()
+        cam -= cam.min()
+        if cam.max() > 1e-8:
+            cam /= cam.max()
+        return cam.astype(np.float32)
+    finally:
+        for h in handles:
+            h.remove()
